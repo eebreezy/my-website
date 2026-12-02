@@ -1,0 +1,155 @@
+name: Publish Meme Court
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 15 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: meme-court-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Generate today's case
+        if: github.event_name != 'push'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          from datetime import datetime
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+          from zoneinfo import ZoneInfo
+
+          today = datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+          folder = Path("meme-court")
+          case_file = folder / "latest.json"
+          image_file = folder / "images" / f"{today}.webp"
+          previous = json.loads(case_file.read_text()) if case_file.exists() else {}
+
+          if previous.get("date") == today and image_file.is_file():
+              print("Today's case already exists.")
+              raise SystemExit(0)
+
+          key = os.environ.get("OPENAI_API_KEY")
+          if not key:
+              raise SystemExit("Add OPENAI_API_KEY to your GitHub Actions secrets.")
+
+          def api(endpoint, payload):
+              request = Request(
+                  f"https://api.openai.com/v1/{endpoint}",
+                  data=json.dumps(payload).encode(),
+                  headers={
+                      "Authorization": f"Bearer {key}",
+                      "Content-Type": "application/json",
+                  },
+              )
+              try:
+                  with urlopen(request, timeout=300) as response:
+                      return json.load(response)
+              except HTTPError as error:
+                  raise SystemExit(f"{endpoint} failed with HTTP {error.code}.")
+
+          result = api("responses", {
+              "model": "gpt-5-mini",
+              "input": (
+                  "Write one original Meme Court case for a humor website. "
+                  "Put a fictional adult on trial for a petty, relatable social offense. "
+                  "Use a specific setup and a dry punch line. Rotate among family cookouts, "
+                  "work, dating, neighbors, and group chats. Keep it PG-13. "
+                  "No real people, brands, slurs, or violence. "
+                  "Return a JSON object with title (max 80 characters), "
+                  "caption (max 220), and scene (a visual scene suitable for one "
+                  "illustration, max 450 characters). "
+                  f"Today's date is {today}. Avoid yesterday's topic: "
+                  f"{previous.get('title', 'none')}."
+              ),
+              "text": {"format": {"type": "json_object"}},
+              "max_output_tokens": 2500,
+          })
+
+          parts = [
+              part["text"]
+              for item in result.get("output", [])
+              if item["type"] == "message"
+              for part in item.get("content", [])
+              if part["type"] == "output_text"
+          ]
+          case = json.loads("".join(parts))
+          for field, limit in {"title": 80, "caption": 220, "scene": 450}.items():
+              value = case.get(field)
+              if not isinstance(value, str) or not 0 < len(value.strip()) <= limit:
+                  raise SystemExit(f"Invalid generated field: {field}")
+
+          artwork = api("images/generations", {
+              "model": "gpt-image-1.5",
+              "prompt": (
+                  "Original editorial comedy illustration for Meme Court. "
+                  "Expressive adult cartoon characters, deadpan reactions, "
+                  "warm courtroom colors, bold clear composition. "
+                  "No words, lettering, logos, or watermarks. Scene: " + case["scene"]
+              ),
+              "size": "1024x1024",
+              "quality": "medium",
+              "output_format": "webp",
+              "output_compression": 82,
+          })
+          image = base64.b64decode(artwork["data"][0]["b64_json"], validate=True)
+          if image[:4] != b"RIFF" or image[8:12] != b"WEBP":
+              raise SystemExit("The API did not return a valid WebP image.")
+
+          image_file.parent.mkdir(parents=True, exist_ok=True)
+          image_file.write_bytes(image)
+          case_file.write_text(json.dumps({
+              "date": today,
+              "title": case["title"],
+              "caption": case["caption"],
+              "alt": case["scene"],
+              "image": f"images/{image_file.name}",
+          }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Save the generated case
+        if: github.event_name != 'push'
+        run: |
+          git add -- meme-court/latest.json meme-court/images/
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions \
+                -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+                commit -m "Publish daily Meme Court case"
+            git push origin HEAD:main
+          fi
+
+      - name: Package the website
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/pages"
+          rm -rf "$RUNNER_TEMP/pages/.github"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages
+
+      - uses: actions/deploy-pages@v4
+        id: deployment

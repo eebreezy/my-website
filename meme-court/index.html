@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meme Court | OMFUNNY</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #191622; color: #fff4e6; font: 17px system-ui, sans-serif; }
+    main { max-width: 690px; margin: auto; padding: 24px 18px 48px; }
+    a, time { color: #ffbf78; }
+    h1 { font: bold clamp(48px, 10vw, 84px)/1 Georgia, serif; margin: 24px 0; }
+    h2 { font: bold clamp(26px, 5vw, 42px)/1.1 Georgia, serif; }
+    article { padding: clamp(14px, 4vw, 28px); background: #282335; border-radius: 16px; }
+    img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    p { line-height: 1.5; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="/">OMFUNNY</a>
+  <h1>Meme Court</h1>
+  <article aria-labelledby="case-title">
+    <time id="case-date"></time>
+    <h2 id="case-title">Today’s case</h2>
+    <img id="case-image" width="1024" height="1024" hidden alt="">
+    <p id="case-caption" role="status">Loading the case…</p>
+  </article>
+</main>
+<script>
+  async function loadCase() {
+    const caption = document.getElementById('case-caption');
+    try {
+      const response = await fetch('./latest.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Case unavailable');
+      const daily = await response.json();
+      document.getElementById('case-title').textContent = daily.title;
+      const date = document.getElementById('case-date');
+      date.dateTime = daily.date;
+      date.textContent = daily.date;
+      const image = document.getElementById('case-image');
+      image.alt = daily.alt;
+      image.onload = () => { image.hidden = false; };
+      image.src = './' + daily.image;
+      caption.textContent = daily.caption;
+    } catch {
+      caption.textContent = 'The first case is coming soon.';
+    }
+  }
+  loadCase();
+</script>
+</body>
+</html>
