@@ -3,21 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dog Park Escape · OMFUNNY Arcade</title>
+<title>Dog Park Escape: Night Shift · OMFUNNY</title>
 <meta name="description" content="Snatch snacks, recruit a pack and escape the dog park in 60 seconds.">
 <style>
-*{box-sizing:border-box} :root{color-scheme:dark;--ink:#12241d;--lime:#e2f78b} body{margin:0;background:#142720;color:#f8f3df;font:16px system-ui,sans-serif} main{width:min(100% - 24px,940px);margin:20px auto} header,.stats,.controls,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{justify-content:flex-start;font-weight:900;letter-spacing:.1em}.brand i{color:var(--lime);font-style:normal} button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:10px;padding:9px 15px;background:var(--lime);color:var(--ink)} button:focus-visible{outline:3px solid #fff;outline-offset:3px} .quiet{background:#304a3c;color:#fff}.stats{margin:12px 0;display:grid;grid-template-columns:repeat(4,1fr)} .stat{background:#213a2e;padding:8px 12px;border-radius:9px;color:#ddeddd;font-size:14px}.stat b{display:block;color:white;font-size:22px;font-variant-numeric:tabular-nums}.arena{position:relative;overflow:hidden;border:3px solid #688b60;border-radius:17px;background:#527b45}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;background:#12251dc9;display:grid;align-items:center;padding:12px;overflow:auto;text-align:center}.overlay[hidden]{display:none}.panel{width:min(100%,520px);margin:auto;background:#f8edce;color:#243b2b;border:4px solid #243b2b;box-shadow:0 7px 0 #101f17;border-radius:20px;padding:clamp(10px,3vw,32px)}.panel h1{font:950 clamp(28px,7vw,72px)/.86 system-ui;letter-spacing:-.075em;margin:4px 0 12px}.panel h1 span{color:#386449}.panel p{margin:8px auto 14px;max-width:38ch}.panel button{background:#d9f078;box-shadow:0 3px 0 #243b2b}.eyebrow{font-size:13px;font-weight:900;letter-spacing:.12em}.controls{flex-wrap:wrap;margin:10px 0;color:#e1ebdd;font-size:14px}.controls .quiet:disabled{opacity:.45;cursor:default} #hint{margin:0;min-height:24px;color:var(--lime);font-size:15px} @media(max-width:480px){main{margin:10px auto}.panel p{font-size:14px}.stat{padding:5px 7px}.stat b{font-size:18px}.stats{gap:5px}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d131a;--panel:#151e27;--line:#34414e;--text:#e3eaf1;--muted:#a9bacb;--amber:#f2ba70}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#263245 0,var(--bg) 58%);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
+main{width:min(100% - 24px,920px);margin:20px auto}
+header,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font:800 14px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+button{font:700 14px system-ui,sans-serif;cursor:pointer;border:1px solid transparent;border-radius:5px;padding:10px 14px;background:var(--amber);color:#1c1712;min-height:40px}
+button:focus-visible{outline:2px solid white;outline-offset:3px}.quiet{background:#1e2a36;color:var(--text);border-color:var(--line)}.quiet[aria-pressed=true]{color:var(--amber);border-color:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr) 1.25fr;border:1px solid var(--line);margin:12px 0;background:var(--panel);border-radius:6px}
+.stat{padding:7px 12px;color:var(--muted);font:600 13px ui-monospace,monospace;text-transform:uppercase}.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;color:var(--text);font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
+progress{width:100%;height:9px;display:block;margin:10px 0 5px;accent-color:var(--amber)}
+.arena{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:#151f29}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.overlay{position:absolute;inset:0;background:linear-gradient(90deg,#0b141df7,#0b141dae 55%,#0b141d44);display:grid;align-items:center;padding:clamp(15px,6vw,62px);overflow:auto}.overlay[hidden]{display:none}
+.panel{width:min(100%,570px);border-left:3px solid var(--amber);padding-left:clamp(12px,3vw,25px)}
+.panel h1{font:900 clamp(30px,7vw,77px)/.9 system-ui,sans-serif;letter-spacing:-.075em;margin:9px 0 14px;text-transform:uppercase}
+.panel h1 span{color:var(--amber)}.panel p{margin:8px 0 15px;max-width:43ch;color:#d3dde7}
+.eyebrow{font:800 13px ui-monospace,monospace;letter-spacing:.14em;color:var(--amber);text-transform:uppercase}
+.controls{flex-wrap:wrap;justify-content:flex-start;margin:10px 0;color:var(--muted);font-size:14px}.controls span{margin-right:auto}.controls .quiet:disabled{opacity:.45;cursor:default}
+#hint{margin:0;min-height:24px;color:var(--amber);font-size:15px}
+@media(max-width:480px){main{margin:10px auto}.panel p{font-size:14px}.stat{padding:6px 5px;font-size:11px}.stat b{font-size:16px}.controls span{flex-basis:100%}}
 </style>
 </head>
 <body><main>
-<header><div class="brand"><i>🐾</i> OMFUNNY ARCADE</div><button type="button" class="quiet" id="sound" aria-pressed="false">Sound off</button></header>
-<div class="stats"><div class="stat">Time <b id="time">60s</b></div><div class="stat">Snacks <b id="snackCount">0 / 8</b></div><div class="stat">Pack <b id="packCount">1</b></div><div class="stat">Best <b id="best">0</b></div></div>
+<header><div class="brand">OMFUNNY / ARCADE</div><button type="button" class="quiet" id="sound" aria-pressed="false">Sound off</button></header>
+<div class="stats"><div class="stat">Time <b id="time">60s</b></div><div class="stat">Stash <b id="snackCount">0 / 8</b></div><div class="stat">Pack <b id="packCount">1</b></div><div class="stat">Best <b id="best">0</b></div><div class="stat">Exposure <progress id="exposure" max="1" value="0" aria-label="Exposure"></progress></div></div>
 <div class="arena">
 <canvas id="park" width="760" height="600" aria-label="Dog Park Escape playing field"></canvas>
-<div class="overlay" id="overlay"><section class="panel"><div class="eyebrow" id="kicker">THE GATE CLOSES IN 60 SECONDS</div><h1 id="title">DOG PARK<br><span>ESCAPE</span></h1><p id="description">Steal three snacks to open the gate. Recruit dogs for extra points and escape with the whole pack.</p><button type="button" id="play">Play</button></section></div>
+<div class="overlay" id="overlay"><section class="panel"><div class="eyebrow" id="kicker">AFTER HOURS · 60 SECONDS</div><h1 id="title">DOG PARK ESCAPE<br><span>NIGHT SHIFT</span></h1><p id="description">Grab three stashes and reach the east gate. Move quietly through the patrol beam or move fast and risk detection.</p><button type="button" id="play">Start run</button></section></div>
 </div>
-<div class="controls"><span>Move with WASD, arrow keys, or drag on the park.</span><button type="button" class="quiet" id="ability" disabled>Bark · Space</button><button type="button" class="quiet" id="pause" disabled>Pause</button></div>
-<p id="hint" role="status">The attendant sees farther when you bring a bigger pack.</p>
+<div class="controls"><span>Move with WASD, arrow keys, or drag on the park.</span><button type="button" class="quiet" id="sneak" aria-pressed="false" disabled>Sneak · Shift</button><button type="button" class="quiet" id="ability" disabled>Bark · Space</button><button type="button" class="quiet" id="pause" disabled>Pause</button></div>
+<p id="hint" role="status">Larger packs are easier for the guard to spot.</p>
 </main>
 <script>
 'use strict';
@@ -43,6 +64,7 @@ const fence = {x:0,y:149,w:230,h:17};
 const patrol = [[590,305],[596,443],[661,475],[603,445],[448,465],[435,330],[470,265],[608,135],[686,215],[590,270]].map(([x,y]) => ({x,y}));
 const keys = new Set();
 let state = 'ready', player, guard, snacks, dogs, pack, trail, target, pointer, previous, sound = false, audio;
+let sneakMode=false;
 let remaining, collected, cooldown, distraction, alert, route, seed = 0, messageTime, facing, particles, best = 0;
 try { best = Number(localStorage.getItem('dog-park-escape-best')) || 0; } catch {}
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -54,7 +76,7 @@ function reset() {
   dogs = recruits.map(dog => ({...dog}));
   snacks = snackSpots.filter((_,index) => index !== 8 + seed%2 && index !== 3 + seed%2)
     .map(([x,y]) => ({x,y}));
-  pack=[]; trail=[]; particles=[]; keys.clear(); target=null; pointer=null;
+  sneakMode=false; pack=[]; trail=[]; particles=[]; keys.clear(); target=null; pointer=null;
   remaining=60; collected=0; cooldown=0; distraction=0; alert=0; route=1; messageTime=0; facing=1;
   hud();
 }
@@ -72,6 +94,9 @@ function beep(freq, duration=.12) {
 function setHint(text) { if(byId('hint').textContent!==text) byId('hint').textContent=text; }
 function say(text) { setHint(text); messageTime=3.5; }
 function hud() {
+  byId('exposure').value=alert;
+  byId('sneak').disabled=state!=='playing';
+  byId('sneak').setAttribute('aria-pressed',String(sneaking()));
   byId('time').textContent=Math.ceil(remaining)+'s';
   byId('snackCount').textContent=collected+' / 8';
   byId('packCount').textContent=1+pack.length;
@@ -99,7 +124,7 @@ function end(win,reason) {
       try { localStorage.setItem('dog-park-escape-best',String(best)); } catch {}
     }
     beep(740,.32);
-    show(score+' POINTS', 'PACK ESCAPED!', collected+' snacks, '+(pack.length+1)+' dogs, and '+Math.ceil(remaining)+' seconds left.', 'Play again');
+    show(score+' POINTS', 'ESCAPED', collected+' snacks, '+(pack.length+1)+' dogs, and '+Math.ceil(remaining)+' seconds left.', 'Play again');
   } else {
     beep(130,.3);
     show('ESCAPE FAILED',reason,'Try a different route or recruit the corgi to distract the attendant.','Try again');
@@ -109,14 +134,14 @@ function end(win,reason) {
 function pause() {
   if(state!=='playing') return;
   state='paused'; keys.clear(); target=null; pointer=null;
-  show('TAKE A BREATHER','PAUSED','Your timer is paused.','Resume');
+  show('RUN SUSPENDED','PAUSED','Your timer is paused.','Resume');
   hud();
 }
 function bark() {
   if(byId('ability').disabled) return;
   cooldown=9; distraction=3.2; alert=0;
   guard.angle=Math.atan2(guard.y-player.y,guard.x-player.x);
-  say('The corgi distracted the attendant. Run!');
+  say('Patrol distracted. You have three seconds.');
   burst(player.x,player.y,'#fff0a5'); beep(290,.2); hud();
 }
 function blocked(x,y) {
@@ -132,7 +157,7 @@ function burst(x,y,color) {
 }
 function step(dt) {
   remaining=Math.max(0,remaining-dt);
-  if(!remaining) { end(false,'TIME’S UP'); return; }
+  if(!remaining) { end(false,'GATE CLOSED'); return; }
   cooldown=Math.max(0,cooldown-dt); distraction=Math.max(0,distraction-dt);
   const sprint=alert>=.7;
   let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
@@ -143,7 +168,7 @@ function step(dt) {
   }
   const length=Math.hypot(dx,dy);
   if(length) {
-    const stride=175*dt;
+    const stride=(sneaking()?103:175)*dt;
     const x=clamp(player.x+dx/length*stride,13,width-13);
     const y=clamp(player.y+dy/length*stride,19,height-13);
     if(!blocked(x,player.y)) player.x=x;
@@ -169,7 +194,7 @@ function step(dt) {
   snacks=snacks.filter(snack=>{
     if(distance(snack,player)>24) return true;
     collected++; burst(snack.x,snack.y,'#ffde73'); beep(390+collected*45);
-    if(collected===3) say('The gate is open! Head to the green exit.');
+    if(collected===3) say('Gate unlocked. Move to the northeast exit.');
     return false;
   });
   if(collected>=3 && distance(player,eastGate)<30) { end(true); return; }
@@ -190,16 +215,17 @@ function step(dt) {
     const separation=distance(player,guard);
     const sees=separation<range && Math.cos(angle)>.72 && ![.2,.4,.6,.8].some(fraction=>
       blocked(guard.x+(player.x-guard.x)*fraction,guard.y+(player.y-guard.y)*fraction));
-    if(separation<20) {end(false,'BUSTED!');return;}
+    if(separation<20) {end(false,'INTERCEPTED');return;}
     alert=clamp(alert+(sees?1.9:-1.15)*dt,0,1);
   }
   if(messageTime>0) messageTime-=dt;
-  if(messageTime<=0) setHint(alert>.25?'The attendant sees you! Break line of sight.':collected>=3?'Escape at the green gate in the upper right.':'Collect '+(3-collected)+' more snacks to open the gate.');
+  if(messageTime<=0) setHint(alert>.25?'The attendant sees you! Break line of sight.':collected>=3?'Escape at the green gate in the upper right.':'Recover '+(3-collected)+' more stashes to open the gate.');
   particles=particles.filter(p=>p.life>0);
   for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
   hud();
 }
-function visibility(){return 104+pack.length*19;}
+function sneaking(){return sneakMode || keys.has('shift');}
+function visibility(){return (sneaking()?77:113)+pack.length*19;}
 function rect(x,y,w,h,r,color) {
   ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
 }
@@ -212,33 +238,41 @@ function label(str,x,y,color='#fff5d6',size=16) {
 const scenery=document.createElement('canvas');
 scenery.width=width; scenery.height=height;
 function landscape() {
-  ctx.fillStyle='#648945';ctx.fillRect(0,0,width,height);
-  for(let y=0;y<height;y+=30){
-    if(y%60===0){ctx.fillStyle='#6b914a';ctx.fillRect(0,y,width,30);}
-  }
+  const ground=ctx.createLinearGradient(0,0,width,height);
+  ground.addColorStop(0,'#263742');ground.addColorStop(.52,'#253a36');ground.addColorStop(1,'#15242c');
+  ctx.fillStyle=ground;ctx.fillRect(0,0,width,height);
   ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle='#9e9b61';ctx.lineWidth=86;
   const paths=new Path2D('M 0 472 Q 201 548 354 465 T 555 277 Q 608 203 681 142 L 683 25 M 271 440 Q 265 321 265 237 Q 264 150 310 127');
-  ctx.stroke(paths);ctx.strokeStyle='#cfb47b';ctx.lineWidth=75;ctx.stroke(paths);
-  for(let i=0;i<350;i++){
+  ctx.strokeStyle='#101b23';ctx.lineWidth=83;ctx.stroke(paths);
+  ctx.strokeStyle='#4a5358';ctx.lineWidth=74;ctx.stroke(paths);
+  ctx.strokeStyle='#7c827e';ctx.lineWidth=1;ctx.setLineDash([9,21]);ctx.stroke(paths);ctx.setLineDash([]);
+  for(let i=0;i<1250;i++){
     const x=(i*163+39)%width,y=(i*97+13)%height;
-    ctx.fillStyle=i%3===0?'#e2c99066':'#2d52333c';ctx.fillRect(x,y,i%4+1,2);
+    ctx.fillStyle=i%3===0?'#a9cddd36':'#0b14196b';
+    ctx.fillRect(x,y,i%4+1,i%2+1);
   }
-  for(const b of bushes){
-    rect(b.x-4,b.y+8,b.w+8,b.h+5,24,'#34583c');
-    rect(b.x,b.y,b.w,b.h,24,'#407044');
-    for(let x=b.x+17;x<b.x+b.w-8;x+=21){
-      circle(x,b.y+17+(x%9),16,'#528450');
-      circle(x-3,b.y+13+(x%9),6,'#69a05b');
+  for(const bush of bushes){
+    rect(bush.x-5,bush.y+10,bush.w+13,bush.h+8,16,'#111d25');
+    rect(bush.x,bush.y,bush.w,bush.h,18,'#233b39');
+    for(let x=bush.x+12;x<bush.x+bush.w-5;x+=13){
+      circle(x,bush.y+13+x%9,13,'#344b45');
+      circle(x-4,bush.y+10+x%9,4,'#496158');
+      circle(x,bush.y+bush.h-12+x%7,11,'#1c302f');
     }
   }
+  for(const [x,y] of [[33,457],[262,246],[451,430],[650,125]]){
+    const glow=ctx.createRadialGradient(x,y,3,x,y,73);
+    glow.addColorStop(0,'#ffc27665');glow.addColorStop(.52,'#f1af352c');glow.addColorStop(1,'#ffc27600');
+    circle(x,y,73,glow);rect(x-2,y-19,4,19,1,'#111a21');circle(x,y-19,4,'#ffdb9e');
+  }
+  ctx.strokeStyle='#91a8bc45';ctx.lineWidth=2;ctx.strokeRect(5,5,width-10,height-10);
   scenery.getContext('2d').drawImage(canvas,0,0);
 }
 function drawDog(dog,color,flip,lead=false) {
   ctx.save();ctx.translate(dog.x,dog.y);
   ctx.scale(flip,1);
   ctx.fillStyle='#253b2d55';ctx.beginPath();ctx.ellipse(0,11,16,6,0,0,Math.PI*2);ctx.fill();
-  if(lead){ctx.strokeStyle='#fff9be';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.stroke();}
+  if(lead){ctx.strokeStyle=sneaking()?'#a6d0e5':'#f7c47f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.stroke();}
   ctx.strokeStyle=color;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(-18,1,-17,-6);ctx.stroke();
   rect(-12,-7,21,18,6,color);
   rect(-11,5,5,9,2,color);rect(2,6,5,8,2,color);
@@ -248,28 +282,32 @@ function drawDog(dog,color,flip,lead=false) {
 }
 function render() {
   ctx.drawImage(scenery,0,0);
-  rect(0,149,230,16,4,'#624c36');
-  rect(0,147,230,5,2,'#edc586');
-  for(let x=8;x<230;x+=24)rect(x,140,7,30,2,'#876547');
+  rect(0,149,230,16,2,'#192734');
+  rect(0,148,230,2,1,'#8392a1');
+  ctx.strokeStyle='#6c8093';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=0;x<230;x+=8){ctx.moveTo(x,150);ctx.lineTo(x+7,164);ctx.moveTo(x+7,150);ctx.lineTo(x,164);}
+  ctx.stroke();
+  for(let x=8;x<230;x+=24)rect(x,142,3,27,1,'#8597a4');
   if(pack.some(dog=>dog.name==='Chihuahua')){
-    rect(81,138,35,35,5,'#a8db78'); label('GAP',99,161,'#223a27',11);
+    rect(81,138,35,35,5,'#86aeb4'); label('GAP',99,161,'#223a27',11);
   } else label('FENCE GAP',98,137,'#fff5d6',12);
   const open=collected>=3;
-  rect(633,17,100,52,10,open?'#def38b':'#513d35');
-  label(open?'EXIT OPEN':'EXIT LOCKED',683,49,open?'#203c28':'#fff5d6',14);
+  rect(633,17,100,52,10,open?'#9ce2bb':'#332b2b');
+  label(open?'EXIT OPEN':'EXIT LOCKED',683,49,open?'#172c2d':'#e9aa91',14);
   for(const snack of snacks){
-    ctx.save();ctx.translate(snack.x,snack.y);ctx.rotate(-.43);
-    circle(0,0,15,'#f5d4776b');
-    rect(-10,-4,20,8,3,'#f7dfa1');
-    for(const x of [-9,9]){circle(x,-4,4,'#f7dfa1');circle(x,4,4,'#f7dfa1');}
+    ctx.save();ctx.translate(snack.x,snack.y);
+    circle(0,0,14,'#ffc4782b');
+    rect(-8,-6,16,12,2,'#131c22');
+    ctx.strokeStyle='#ffcb84';ctx.lineWidth=1.5;ctx.strokeRect(-8,-6,16,12);
+    rect(-3,-2,6,4,1,'#ffcb84');
     ctx.restore();
   }
   if(distraction<=0){
     ctx.beginPath();ctx.moveTo(guard.x,guard.y);
     ctx.arc(guard.x,guard.y,visibility(),guard.angle-.766,guard.angle+.766);
-    ctx.closePath();ctx.fillStyle=alert>.35?'#fb684e72':'#ffdc7b70';ctx.fill();
-    ctx.strokeStyle=alert>.35?'#ed624d':'#fff2aa';ctx.lineWidth=1;ctx.stroke();
-  }else label('♪',guard.x,guard.y-25,'#fff79e',25);
+    ctx.closePath();ctx.fillStyle=alert>.35?'#ff62436b':'#ffc46a54';ctx.fill();
+    ctx.strokeStyle=alert>.35?'#f6816d':'#ffcc7e';ctx.lineWidth=1;ctx.stroke();
+  }else label('–',guard.x,guard.y-25,'#fff79e',25);
   rect(guard.x-12,guard.y-3,24,20,6,'#294c64');
   circle(guard.x,guard.y-9,10,'#eeb189');
   rect(guard.x-12,guard.y-20,24,9,4,'#3a6580');
@@ -277,7 +315,7 @@ function render() {
   if(alert>.05)label('!',guard.x,guard.y-26,'#fcf0a1',23);
   for(const dog of dogs){drawDog(dog,dog.color,1);label(dog.name,dog.x,dog.y-20,'#fff7d9',14);}
   pack.forEach(dog=>drawDog(dog,dog.color,facing));
-  drawDog(player,'#fff2cc',facing,true);
+  drawDog(player,'#bfc9cd',facing,true);
   for(const p of particles){ctx.globalAlpha=clamp(p.life/.36,0,1);circle(p.x,p.y,3,p.color);}
   ctx.globalAlpha=1;
 }
@@ -301,7 +339,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']) {
 }
 window.addEventListener('keydown',event=>{
   const key=event.key.toLowerCase();
-  if(state==='playing' && ['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'].includes(key)){
+  if(state==='playing' && ['shift','w','a','s','d','arrowleft','arrowright','arrowup','arrowdown'].includes(key)){
     event.preventDefault();keys.add(key);
   }
   if(state==='playing' && key===' ' && !(event.target instanceof HTMLButtonElement)){
@@ -317,6 +355,7 @@ byId('sound').onclick=()=>{
   byId('sound').setAttribute('aria-pressed',String(sound));if(sound)beep(440);
 };
 byId('pause').onclick=pause;
+byId('sneak').onclick=()=>{sneakMode=!sneakMode;hud();};
 byId('ability').onclick=bark;
 byId('play').onclick=()=>{
   if(state==='ended')seed++;
