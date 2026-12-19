@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Bunny Blitz • Sky Trails</title>
+<style>
+@font-face{font-family:Pop;src:url(game.woff2)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body{height:100dvh;margin:0;overflow:hidden;background:linear-gradient(#38bcff,#a1edff 43%,#fff8cf 70%,#75cdff);font:20px Pop,system-ui;color:white;text-align:center;--d:#39215e;--edge:max(16px,env(safe-area-inset-top))}
+canvas,section,#field{position:absolute;inset:0;width:100%;height:100%}
+section{pointer-events:none}button{pointer-events:auto;font:inherit;color:inherit;cursor:pointer;border:3px solid var(--d);border-radius:22px;background:linear-gradient(#fff,#ddf5ff);box-shadow:0 4px 0 var(--d),inset 0 -4px #90cbed;color:var(--d);display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 17px;height:51px}button:active{transform:translateY(4px);box-shadow:inset 0 3px #0002}button svg{width:26px;fill:currentColor}
+[hidden]{display:none!important}
+#top{position:absolute;top:var(--edge);left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.pill{display:flex;align-items:center;gap:7px;padding:7px 14px;border:3px solid white;background:#422968ed;box-shadow:0 3px #37275655;border-radius:30px;font-size:22px}.pill svg{width:26px}
+.square{width:50px;padding:0;border-radius:18px}
+#brand{position:absolute;top:8%;left:50%;transform:translateX(-50%) rotate(-5deg);font-size:min(10vh,19vw);line-height:.8;letter-spacing:-.04em;filter:drop-shadow(0 .06em 0 #341b59) drop-shadow(0 .04em 0 #341b59)}
+#brand b{font-weight:400;display:block;paint-order:stroke fill;-webkit-text-stroke:.13em var(--d);text-shadow:0 .055em #ff9f23;color:#fff75c}
+#brand b+b{color:white;text-shadow:0 .055em #ffa8d5;font-size:1.19em}
+#brand:before,#brand:after{content:'✦';font: bold .5em Arial;color:#fff764;position:absolute;left:-.94em;top:37%;-webkit-text-stroke:3px var(--d)}#brand:after{left:auto;right:-.9em;top:4%}
+.bottom{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,390px)}
+.go{font-size:clamp(26px,4.3vh,38px);height:clamp(58px,9vh,78px);background:linear-gradient(#fff97b,#ffbe16);box-shadow:0 6px var(--d),inset 0 -7px #ff911b,inset 0 5px #fffbb5;border-radius:50px;border-width:4px;width:76%;margin-bottom:19px}
+#wear{background:#ff70b0;box-shadow:0 4px var(--d),inset 0 -5px #d74388;color:white;text-shadow:0 2px #8b2363;font-size:18px;min-width:165px;height:43px}
+#controls{display:flex;justify-content:space-between;align-items:end;width:min(91%,620px)}#controls button{width:min(21vw,87px);height:min(17vw,68px);border-radius:24px;opacity:.96}#controls button:nth-child(2){width:40%;background:#ffdf46;box-shadow:0 4px var(--d),inset 0 -5px #f69824;font-size:24px}
+#status{position:absolute;top:calc(var(--edge) + 64px);left:50%;transform:translateX(-50%);text-shadow:0 2px 2px #39215e;white-space:nowrap}
+#track{width:min(50vw,260px);height:13px;background:#412464;border:2px solid white;border-radius:12px;overflow:hidden;margin:5px auto}#bar{height:100%;background:#ffda30}
+#hint{position:absolute;width:100%;bottom:19%;font-size:clamp(21px,4vh,30px);paint-order:stroke fill;-webkit-text-stroke:6px var(--d)}
+#modal{background:#35185477;display:grid;place-items:center;pointer-events:auto}
+article{padding:24px 17px 29px;background:#fff9ee;border:5px solid var(--d);box-shadow:0 8px var(--d);color:var(--d);width:min(92%,380px);border-radius:34px;max-height:94vh;overflow:auto}
+h1{margin:0;font-size:38px;font-weight:400}p{margin:14px auto 22px;font-size:20px}#menu{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}#menu button{font-size:17px}#menu .chosen{background:#87efb5;box-shadow:0 4px var(--d),inset 0 -4px #39c499}
+@media(max-height:530px){#brand{left:22%;top:24%;font-size:12vh}.bottom{left:78%;width:38%;bottom:23%}#controls{left:50%;bottom:5%;width:95%}#controls button:nth-child(2){width:130px}#status{top:15px}#hint{bottom:24%}}
+</style>
+<div id=field></div>
+<section id=home><div id=brand><b>BUNNY</b><b>BLITZ</b></div><div class=bottom><button class=go id=play><svg viewBox="0 0 24 24"><path d="M4 3Q4 0 7 2L22 11Q24 12 22 14L7 23Q4 24 4 21Z"/></svg>PLAY</button><br><button id=wear><svg viewBox="0 0 24 24"><path d="M8 2Q12 9 16 2L23 6 20 12 17 11V22H7V11L4 12 1 6Z"/></svg>Bunny colors</button></div></section>
+<section id=hud hidden><div id=status><span id=label></span><div id=track><div id=bar></div></div></div><div id=hint></div><div id=controls class=bottom><button id=left aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M1 12L12 1V8H23V16H12V23Z"/></svg></button><button id=jump>JUMP</button><button id=right aria-label="Move right"><svg viewBox="0 0 24 24"><path d="M23 12L12 1V8H1V16H12V23Z"/></svg></button></div></section>
+<div id=top><div class=pill><svg viewBox="0 0 32 32"><path fill="#ffda22" stroke="#fa9221" stroke-width="2" d="M16 1L21 10 31 12 24 20 25 30 16 25 6 30 8 20 1 12 11 10Z"/></svg><span id=points>0</span></div><div id=lives class=pill hidden style="color:#ff75a0;letter-spacing:3px"></div><button class=square id=audio aria-label="Toggle sound"></button><button class=square id=pause hidden aria-label=Pause>❚❚</button></div>
+<section id=modal hidden><article><h1 id=title></h1><p id=desc></p><button class=go id=next></button><div id=menu></div></article></section>
+<script src=game.js></script></html>
